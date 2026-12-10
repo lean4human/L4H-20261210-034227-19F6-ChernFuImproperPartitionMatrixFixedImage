@@ -1,0 +1,106 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For every $n\\ge 1$ and every inversion sequence $e=(e_1,\\dots,e_n)$ with $0\\le e_j\\le j-1$ for $1\\le j\\le n$, define the set of values appearing in the whole sequence and its largest value below a given index, with zero included by default.",
+      "id": "inversion-sequence-domain",
+      "lean_fragment": "  ∀ (n : ℕ), 0 < n → ∀ (e : List ℕ), e.length = n →\n    (∀ i : ℕ, i < e.length → e.getD i 0 ≤ i) →\n    let entries := fun t : Fin n => e.getD t.val 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $n\\ge 1$ and $[n]=\\{1,\\dots,n\\}$. A partition matrix on $[n]$ is an upper triangular $k\\times k$ matrix of subsets of $[n]$ whose nonempty cells partition $[n]$. Every row and column contains a nonempty cell. Write $\\operatorname{row}_P(t)$ and $\\operatorname{col}_P(t)$ for the row and column of the unique cell containing $t$. If $a<b$, then $\\operatorname{col}_P(a)\\le\\operatorname{col}_P(b)$.",
+      "id": "partition-matrix",
+      "lean_fragment": "/-- A square set-entry partition matrix. The index `t : Fin n` represents label `t.val + 1`. -/\nstructure ChernFuFixedImage.NativePM (n k : ℕ) where\n  cell : Fin k → Fin k → Finset (Fin n)\n  upper : ∀ r c, c < r → cell r c = ∅\n  partition : ∀ t, ∃! p : Fin k × Fin k, t ∈ cell p.1 p.2\n  row_nonempty : ∀ r, ∃ c t, t ∈ cell r c\n  column_nonempty : ∀ c, ∃ r t, t ∈ cell r c\n  label_order : ∀ a b r c s d, a < b → a ∈ cell r c → b ∈ cell s d → c ≤ d\n\nnoncomputable def ChernFuFixedImage.location {n k : ℕ} (P : ChernFuFixedImage.NativePM n k)\n    (t : Fin n) : Fin k × Fin k :=\n  (P.partition t).exists.choose",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "An adjacent pair $(i,i+1)$ is an ascent or a descent when it lies in a single column and its row indices strictly increase or strictly decrease, respectively. Such a pair is proper when $i$ has the same parity as the least label in that column. Write $\\operatorname{IPPM}_n$ for the partition matrices on $[n]$ with no proper ascents or descents, of any permitted dimension $k$.",
+      "id": "improperness",
+      "lean_fragment": "noncomputable def ChernFuFixedImage.columnLeast {n k : ℕ}\n    (P : ChernFuFixedImage.NativePM n k) (c : Fin k) : ℕ :=\n  ((ChernFuFixedImage.column P c).min' (by\n    obtain ⟨r, t, ht⟩ := P.column_nonempty c\n    exact ⟨t, by\n      simp only [ChernFuFixedImage.column, mem_filter, mem_univ, true_and]\n      exact ⟨r, ht⟩⟩)).val + 1\n\n/-- An improper matrix has neither a proper ascent nor a proper descent. -/\nnoncomputable def ChernFuFixedImage.Improper {n k : ℕ} (P : ChernFuFixedImage.NativePM n k) : Prop :=\n  ∀ (j : Fin n) (h : j.val + 1 < n),\n    let here := ChernFuFixedImage.location P j\n    let next := ChernFuFixedImage.location P ⟨j.val + 1, h⟩\n    let least := ChernFuFixedImage.columnLeast P here.2\n    ¬ (here.2 = next.2 ∧ here.1 < next.1 ∧ (j.val + 1) % 2 = least % 2) ∧\n    ¬ (here.2 = next.2 ∧ next.1 < here.1 ∧ (j.val + 1) % 2 = least % 2)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The fixed Claesson–Dukes–Kubitzke map sends $P$ to the sequence with entries\n$$\n\\Pi_n(P)_j=\\sum_{d=1}^{\\operatorname{row}_P(j)-1}n_d,\\qquad\nn_d=\\sum_{r=1}^k |P_{r,d}|.\n$$\nThe sum is zero for labels in the first row.",
+      "id": "fixed-cdk-map",
+      "lean_fragment": "def ChernFuFixedImage.column {n k : ℕ} (P : ChernFuFixedImage.NativePM n k)\n    (c : Fin k) : Finset (Fin n) :=\n  univ.filter (fun t => ∃ r, t ∈ P.cell r c)\n\n/-- The fixed CDK map sums the sizes of the columns strictly before the label's row. -/\nnoncomputable def ChernFuFixedImage.fixedPi {n k : ℕ} (P : ChernFuFixedImage.NativePM n k)\n    (t : Fin n) : ℕ :=\n  ∑ c ∈ univ.filter (fun c => c < (ChernFuFixedImage.location P t).1),\n    (ChernFuFixedImage.column P c).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every $n\\ge 1$ and every inversion sequence $e=(e_1,\\dots,e_n)$ with $0\\le e_j\\le j-1$ for $1\\le j\\le n$, define the set of values appearing in the whole sequence and its largest value below a given index, with zero included by default.\n$$\nA(e)=\\{e_j:1\\le j\\le n\\},\\qquad\nb_e(i)=\\max\\bigl(\\{0\\}\\cup\\{a\\in A(e):a<i\\}\\bigr).\n$$\n\nShow that $e\\in\\Pi_n(\\operatorname{IPPM}_n)$ if and only if every integer $1\\le i<n$ satisfies the following implication.\n$$\n\\bigl(i\\notin A(e)\\ \\land\\ (i-b_e(i))\\bmod 2=1\\bigr)\n\\ \\Longrightarrow\\ e_i=e_{i+1}.\n$$",
+      "id": "whole-alphabet-and-adjacency",
+      "lean_fragment": "def ChernFuFixedImage.alphabet {n : ℕ} (e : Fin n → ℕ) : Finset ℕ :=\n  univ.image e\n\n/-- The largest occurring value below `i`, with default zero. -/\ndef ChernFuFixedImage.previous {n : ℕ} (e : Fin n → ℕ) (i : ℕ) : ℕ :=\n  ((ChernFuFixedImage.alphabet e).filter (fun a => a < i)).sup id\n\ndef ChernFuFixedImage.Phi {n : ℕ} (e : Fin n → ℕ) : Prop :=\n  ∀ (j : Fin n) (h : j.val + 1 < n),\n    j.val + 1 ∉ ChernFuFixedImage.alphabet e →\n    (j.val + 1 - ChernFuFixedImage.previous e (j.val + 1)) % 2 = 1 →\n    e j = e ⟨j.val + 1, h⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Show that $e\\in\\Pi_n(\\operatorname{IPPM}_n)$ if and only if every integer $1\\le i<n$ satisfies the following implication.\n$$\n\\bigl(i\\notin A(e)\\ \\land\\ (i-b_e(i))\\bmod 2=1\\bigr)\n\\ \\Longrightarrow\\ e_i=e_{i+1}.\n$$",
+      "id": "complete-image-equivalence",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (n : ℕ), 0 < n → ∀ (e : List ℕ), e.length = n →\n    (∀ i : ℕ, i < e.length → e.getD i 0 ≤ i) →\n    let entries := fun t : Fin n => e.getD t.val 0\n    (∃ (k : ℕ) (P : ChernFuFixedImage.NativePM n k),\n      ChernFuFixedImage.Improper P ∧ ChernFuFixedImage.fixedPi P = entries) ↔\n    ChernFuFixedImage.Phi entries",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-818806150f3758569f407b4cc30e11075caabd65",
+  "reading": {
+    "en": {
+      "contribution": "The target gives a membership test using the whole alphabet of the sequence and equality of adjacent entries at specified indices. It requires both implications at every positive length and allows every admissible matrix dimension.",
+      "credit": "Claesson, Dukes and Kubitzke established the original bijection. Shane Chern and Shishuo Fu defined improperness and pose Question 5.5 in arXiv:2508.21318v2 at a referee’s suggestion. The displayed criterion and its formal proof are credited to the pinned TrureTuring result ChernFuImage.result.",
+      "motivation": "Question 5.5 asks which inversion sequences the original Claesson–Dukes–Kubitzke map produces from improper partition matrices. Remark 2.4 shows that the fixed image already differs at length three from the equinumerous class in Theorem 1.4.",
+      "statement": "For every $n\\ge 1$ and every inversion sequence $e=(e_1,\\dots,e_n)$ with $0\\le e_j\\le j-1$ for $1\\le j\\le n$, define the set of values appearing in the whole sequence and its largest value below a given index, with zero included by default.\n$$\nA(e)=\\{e_j:1\\le j\\le n\\},\\qquad\nb_e(i)=\\max\\bigl(\\{0\\}\\cup\\{a\\in A(e):a<i\\}\\bigr).\n$$\n\nShow that $e\\in\\Pi_n(\\operatorname{IPPM}_n)$ if and only if every integer $1\\le i<n$ satisfies the following implication.\n$$\n\\bigl(i\\notin A(e)\\ \\land\\ (i-b_e(i))\\bmod 2=1\\bigr)\n\\ \\Longrightarrow\\ e_i=e_{i+1}.\n$$",
+      "title": "The Claesson–Dukes–Kubitzke image of improper partition matrices (Chern–Fu, Question 5.5)"
+    },
+    "zh": {
+      "contribution": "目标以整条序列的取值集合和指定位置的相邻项相等为判据，逐个正长度验证像成员资格的两个方向，允许所有符合定义的矩阵维数。",
+      "credit": "原双射由 Claesson、Dukes 与 Kubitzke 建立。Shane Chern 与 Shishuo Fu 定义不当性，并依审稿人建议在 arXiv:2508.21318v2 提出第 5.5 题。所列判据和形式化证明归于 TrureTuring 的固定声明 ChernFuImage.result。",
+      "motivation": "第 5.5 题问原来的 Claesson–Dukes–Kubitzke 双射把不当划分矩阵映成哪些逆序序列。注 2.4 在长度三给出例子，表明固定像与定理 1.4 中同基数的受限逆序序列类有别。",
+      "statement": "对任意 $n\\ge 1$ 和任意长度为 $n$ 的逆序序列 $e=(e_1,\\dots,e_n)$，其中 $1\\le j\\le n$ 时有 $0\\le e_j\\le j-1$，定义整个序列的取值集合 $A(e)$。将 $A(e)$ 中小于 $i$ 的值与 $0$ 一起取最大值，记为 $b_e(i)$。\n$$\nA(e)=\\{e_j:1\\le j\\le n\\},\\qquad\nb_e(i)=\\max\\bigl(\\{0\\}\\cup\\{a\\in A(e):a<i\\}\\bigr).\n$$\n\n证明 $e\\in\\Pi_n(\\operatorname{IPPM}_n)$ 当且仅当每个整数 $1\\le i<n$ 都满足下列蕴含式。\n$$\n\\bigl(i\\notin A(e)\\ \\land\\ (i-b_e(i))\\bmod 2=1\\bigr)\n\\ \\Longrightarrow\\ e_i=e_{i+1}.\n$$",
+      "title": "不当划分矩阵在 Claesson–Dukes–Kubitzke 双射下的像（Chern–Fu 第 5.5 题）"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-034227-19F6-ChernFuImproperPartitionMatrixFixedImage",
+  "review_scope": {
+    "boundary_cases": "At length one the only sequence is (0) and the adjacent criterion is vacuous. The top row maps to zero. Equal-row pairs never meet either strict comparison.",
+    "correspondence": {
+      "conclusion": "An inversion sequence is in the fixed image exactly when, at each positive index below n, absence from its whole alphabet and an odd gap to its predecessor force adjacent equality.",
+      "correspondence": "The Fin index equals the paper label minus one. Partition witnesses identify rows and columns, the column-cardinality sum uses the row as the strict upper cut, and the proposition equates improper fixed-image membership with the whole-alphabet criterion.",
+      "definitions": "Definition 1.1 and the inversion bounds are on p. 2, the fixed column-cardinality sum follows Theorem 1.2 on p. 3, and the adjacent same-column comparisons and proper parity are on p. 7.",
+      "hypotheses": "The formal target covers each positive n and all length-n natural lists with zero-based entries bounded by their indices. Every matrix witness meets Definition 1.1 and has neither kind of proper pair.",
+      "reviewer": "site-review-ig8SQkhY_MeB6ElcmRjI-DhU-e3zirbPkFDje2rH2qQ",
+      "scope": "All positive lengths, all inversion sequences of each length and all admissible dimensions are covered. The fixed image is the subject of Question 5.5. The statistic-preserving construction is a separate Question 5.7.",
+      "source_statement": "Chern–Fu v2, §5, Question 5.5, p. 26, asks to characterize the inversion sequences produced by improper partition matrices under the Claesson–Dukes–Kubitzke bijection."
+    },
+    "dependencies": "Target.lean imports Mathlib and defines all matrix and criterion objects itself. The paper attributes the original map to Claesson, Dukes and Kubitzke. The solution cites the fixed TrureTuring theorem for the two implications.",
+    "domains": "The sequence has natural entries, positions and labels are one-based in the paper, and Lean represents labels by Fin n and row and column indices by Fin k.",
+    "nonvacuity": "A single-cell matrix exists at each positive length and maps to the all-zero sequence. The inversion sequence (0,0,1,0) fails the criterion at its second index.",
+    "preparer": "site-publication-818806150f3758569f407b4cc30e11075caabd65",
+    "reviewer": "site-review-ig8SQkhY_MeB6ElcmRjI-DhU-e3zirbPkFDje2rH2qQ",
+    "source_sha256": "6624418124ee7290ceb384edd0b6f43e81602f1dd5bd90484d2164425af46e9f",
+    "target_digest": "7410fc8e77c71190613d6f2781dcccfe5a8f1ae9d1b8403d12642cf55aa0e01c"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Shane Chern",
+      "Shishuo Fu"
+    ],
+    "locator": "§5, Question 5.5, printed and PDF p. 26. Definition 1.1 and Theorem 1.2, p. 2, specify the objects. The paragraph following Theorem 1.2, p. 3, specifies the fixed map. Definition 2.1, p. 7, specifies improperness.",
+    "path": "README.md",
+    "prior_credit": "Claesson, Dukes and Kubitzke established the partition-matrix bijection. Chern and Fu defined improperness, proved the signed counting result, and asked for the fixed image in Question 5.5. The pinned TrureTuring theorem ChernFuImage.result proves the displayed sequence-only criterion for exactly that image.",
+    "revision": "818806150f3758569f407b4cc30e11075caabd65",
+    "sha256": "6624418124ee7290ceb384edd0b6f43e81602f1dd5bd90484d2164425af46e9f"
+  },
+  "source_digest": "6624418124ee7290ceb384edd0b6f43e81602f1dd5bd90484d2164425af46e9f",
+  "sources": {
+    "README.md": {
+      "sha256": "6624418124ee7290ceb384edd0b6f43e81602f1dd5bd90484d2164425af46e9f"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Finset\n\n/-- A square set-entry partition matrix. The index `t : Fin n` represents label `t.val + 1`. -/\nstructure ChernFuFixedImage.NativePM (n k : ℕ) where\n  cell : Fin k → Fin k → Finset (Fin n)\n  upper : ∀ r c, c < r → cell r c = ∅\n  partition : ∀ t, ∃! p : Fin k × Fin k, t ∈ cell p.1 p.2\n  row_nonempty : ∀ r, ∃ c t, t ∈ cell r c\n  column_nonempty : ∀ c, ∃ r t, t ∈ cell r c\n  label_order : ∀ a b r c s d, a < b → a ∈ cell r c → b ∈ cell s d → c ≤ d\n\nnoncomputable def ChernFuFixedImage.location {n k : ℕ} (P : ChernFuFixedImage.NativePM n k)\n    (t : Fin n) : Fin k × Fin k :=\n  (P.partition t).exists.choose\n\ndef ChernFuFixedImage.column {n k : ℕ} (P : ChernFuFixedImage.NativePM n k)\n    (c : Fin k) : Finset (Fin n) :=\n  univ.filter (fun t => ∃ r, t ∈ P.cell r c)\n\n/-- The fixed CDK map sums the sizes of the columns strictly before the label's row. -/\nnoncomputable def ChernFuFixedImage.fixedPi {n k : ℕ} (P : ChernFuFixedImage.NativePM n k)\n    (t : Fin n) : ℕ :=\n  ∑ c ∈ univ.filter (fun c => c < (ChernFuFixedImage.location P t).1),\n    (ChernFuFixedImage.column P c).card\n\nnoncomputable def ChernFuFixedImage.columnLeast {n k : ℕ}\n    (P : ChernFuFixedImage.NativePM n k) (c : Fin k) : ℕ :=\n  ((ChernFuFixedImage.column P c).min' (by\n    obtain ⟨r, t, ht⟩ := P.column_nonempty c\n    exact ⟨t, by\n      simp only [ChernFuFixedImage.column, mem_filter, mem_univ, true_and]\n      exact ⟨r, ht⟩⟩)).val + 1\n\n/-- An improper matrix has neither a proper ascent nor a proper descent. -/\nnoncomputable def ChernFuFixedImage.Improper {n k : ℕ} (P : ChernFuFixedImage.NativePM n k) : Prop :=\n  ∀ (j : Fin n) (h : j.val + 1 < n),\n    let here := ChernFuFixedImage.location P j\n    let next := ChernFuFixedImage.location P ⟨j.val + 1, h⟩\n    let least := ChernFuFixedImage.columnLeast P here.2\n    ¬ (here.2 = next.2 ∧ here.1 < next.1 ∧ (j.val + 1) % 2 = least % 2) ∧\n    ¬ (here.2 = next.2 ∧ next.1 < here.1 ∧ (j.val + 1) % 2 = least % 2)\n\ndef ChernFuFixedImage.alphabet {n : ℕ} (e : Fin n → ℕ) : Finset ℕ :=\n  univ.image e\n\n/-- The largest occurring value below `i`, with default zero. -/\ndef ChernFuFixedImage.previous {n : ℕ} (e : Fin n → ℕ) (i : ℕ) : ℕ :=\n  ((ChernFuFixedImage.alphabet e).filter (fun a => a < i)).sup id\n\ndef ChernFuFixedImage.Phi {n : ℕ} (e : Fin n → ℕ) : Prop :=\n  ∀ (j : Fin n) (h : j.val + 1 < n),\n    j.val + 1 ∉ ChernFuFixedImage.alphabet e →\n    (j.val + 1 - ChernFuFixedImage.previous e (j.val + 1)) % 2 = 1 →\n    e j = e ⟨j.val + 1, h⟩\n\n/-- Chern and Fu, arXiv:2508.21318v2, Question 5.5. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ), 0 < n → ∀ (e : List ℕ), e.length = n →\n    (∀ i : ℕ, i < e.length → e.getD i 0 ≤ i) →\n    let entries := fun t : Fin n => e.getD t.val 0\n    (∃ (k : ℕ) (P : ChernFuFixedImage.NativePM n k),\n      ChernFuFixedImage.Improper P ∧ ChernFuFixedImage.fixedPi P = entries) ↔\n    ChernFuFixedImage.Phi entries\n",
+    "state": "preparing",
+    "target_digest": "7410fc8e77c71190613d6f2781dcccfe5a8f1ae9d1b8403d12642cf55aa0e01c"
+  },
+  "target_id": "proposition"
+}

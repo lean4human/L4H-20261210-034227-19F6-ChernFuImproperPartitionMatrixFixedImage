@@ -24,6 +24,30 @@
           "value": "该条件只用逆序序列的取值和相邻项，即可判定它是否属于论文所指定双射下的像。"
         }
       },
+      "review": {
+        "boundary_cases": "At length one the only sequence is (0) and the adjacent criterion is vacuous. The top row maps to zero. Equal-row pairs never meet either strict comparison.",
+        "correspondence": {
+          "conclusion": "An inversion sequence is in the fixed image exactly when, at each positive index below n, absence from its whole alphabet and an odd gap to its predecessor force adjacent equality.",
+          "correspondence": "The Fin index equals the paper label minus one. Partition witnesses identify rows and columns, the column-cardinality sum uses the row as the strict upper cut, and the proposition equates improper fixed-image membership with the whole-alphabet criterion.",
+          "definitions": "Definition 1.1 and the inversion bounds are on p. 2, the fixed column-cardinality sum follows Theorem 1.2 on p. 3, and the adjacent same-column comparisons and proper parity are on p. 7.",
+          "hypotheses": "The formal target covers each positive n and all length-n natural lists with zero-based entries bounded by their indices. Every matrix witness meets Definition 1.1 and has neither kind of proper pair.",
+          "reviewer": "site-review-ig8SQkhY_MeB6ElcmRjI-DhU-e3zirbPkFDje2rH2qQ",
+          "scope": "All positive lengths, all inversion sequences of each length and all admissible dimensions are covered. The fixed image is the subject of Question 5.5. The statistic-preserving construction is a separate Question 5.7.",
+          "source_statement": "Chern–Fu v2, §5, Question 5.5, p. 26, asks to characterize the inversion sequences produced by improper partition matrices under the Claesson–Dukes–Kubitzke bijection."
+        },
+        "dependencies": "Target.lean imports Mathlib and defines all matrix and criterion objects itself. The paper attributes the original map to Claesson, Dukes and Kubitzke. The solution cites the fixed TrureTuring theorem for the two implications.",
+        "domains": "The sequence has natural entries, positions and labels are one-based in the paper, and Lean represents labels by Fin n and row and column indices by Fin k.",
+        "evidence": {
+          "audit_sha256": "cffc2c1577172536403eb6ea21f171a02d61d8388110182e7c44de136e02c0f6",
+          "owner_pull_request": 1,
+          "proposal_sha256": "faa72e4a1c84375c28b298a957fca04ac2855eca45e547445eb4272f87ba72d3"
+        },
+        "nonvacuity": "A single-cell matrix exists at each positive length and maps to the all-zero sequence. The inversion sequence (0,0,1,0) fails the criterion at its second index.",
+        "preparer": "site-publication-818806150f3758569f407b4cc30e11075caabd65",
+        "reviewer": "site-review-ig8SQkhY_MeB6ElcmRjI-DhU-e3zirbPkFDje2rH2qQ",
+        "source_sha256": "6624418124ee7290ceb384edd0b6f43e81602f1dd5bd90484d2164425af46e9f",
+        "target_digest": "7410fc8e77c71190613d6f2781dcccfe5a8f1ae9d1b8403d12642cf55aa0e01c"
+      },
       "source": {
         "authors": [
           "Shane Chern",
@@ -35,7 +59,7 @@
         "revision": "818806150f3758569f407b4cc30e11075caabd65",
         "sha256": "6624418124ee7290ceb384edd0b6f43e81602f1dd5bd90484d2164425af46e9f"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "7410fc8e77c71190613d6f2781dcccfe5a8f1ae9d1b8403d12642cf55aa0e01c"
     }
   }
