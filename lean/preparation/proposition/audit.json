@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The paper starts at n = 1. At that length the sole permitted entry is zero. Access through entries is in bounds by the length equality.",
+      "clause": "inversion-sequence-domain",
+      "conclusion": "For each such sequence the target asserts the two-way characterization of fixed-image membership in the succeeding lines of the proposition.",
+      "definitions": "Paper p. 2 uses labels 1 through n. The list index t.val is one less than the label represented by t : Fin n, and entries reads at that index.",
+      "dependencies": "The hypothesis uses List.length and List.getD. The length equality makes the default unobservable on every index used to define entries.",
+      "hypotheses": "The list length must equal n. For each list index i less than its length, the entry is natural and at most i, expressing the paper’s lower and upper bounds.",
+      "nonvacuity": "The all-zero list satisfies the pointwise bound at every positive length, and the domain also includes the length-three sequence (0,1,0).",
+      "quantifiers": "The two universal binders range over every positive natural length n and every list e of that length satisfying the pointwise inversion bound.",
+      "scope_and_credit": "The inversion-sequence definition is the paragraph preceding Claesson–Dukes–Kubitzke Theorem 1.2 on p. 2 of Chern–Fu v2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Empty cells on or above the diagonal are permitted. A zero-dimensional matrix cannot exist on positive n because each label must occupy a cell.",
+      "clause": "partition-matrix",
+      "conclusion": "NativePM packages all conditions of Definition 1.1 for the later matrix witness, and location selects the unique cell provided by partition.",
+      "definitions": "The cells are finite subsets of the n labels. Entries below the diagonal are empty and the unique occupied cell of a label determines its row and column.",
+      "dependencies": "The carrier uses Fin, Finset and unique existence in Mathlib. The location definition takes the witness from the partition field.",
+      "hypotheses": "Every row and every column has a nonempty cell. For each ordered pair of labels a < b, the column of a is at most the column of b.",
+      "nonvacuity": "A one-cell matrix containing every label satisfies the partition, row, column and label-order conditions for any positive n.",
+      "quantifiers": "For each possible dimension k the square carrier has all Fin k rows and columns. The partition axiom applies to every label in Fin n.",
+      "scope_and_credit": "These conditions are Chern–Fu v2 p. 2, Definition 1.1, for partition matrices as introduced by Claesson, Dukes and Kubitzke.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An equal-row pair is neither a strict ascent nor a strict descent. At n = 1 there is no adjacent-label test.",
+      "clause": "improperness",
+      "conclusion": "The conjunction of two negations excludes a proper ascent and a proper descent, exactly the condition for membership in the improper class.",
+      "definitions": "The two location projections supply row and column. columnLeast takes the minimum label in the occupied column and restores one-based indexing.",
+      "dependencies": "Column nonemptiness supplies the witness for Finset.min′. The column definition uses all labels lying in any row of the specified column.",
+      "hypotheses": "Each prohibited configuration requires a common column, a strict row comparison, and equality modulo two between the smaller label and the column minimum.",
+      "nonvacuity": "The one-cell matrix has no strict row comparison for any neighboring labels and therefore belongs to the improper class.",
+      "quantifiers": "The universal adjacent-label test uses j : Fin n and j.val + 1 < n, which makes the native smaller label range from 1 through n minus 1.",
+      "scope_and_credit": "The same-column comparisons and parity rule come from Chern–Fu v2 p. 7, the paragraph preceding Definition 2.1 and the definition itself.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The first row has zero-based index zero, so the strict inequality on column indices gives the empty sum and produces entry zero.",
+      "clause": "fixed-cdk-map",
+      "conclusion": "The sum computes the fixed CDK sequence entry, using the row of the label as the upper cut and the cardinalities of earlier columns as summands.",
+      "definitions": "The filter defining column gathers the union of its cells by label. Unique cell membership makes its cardinality equal the sum of the cell cardinalities.",
+      "dependencies": "The formula uses finite cardinalities and finite summation in Mathlib. The matrix’s partition property makes summing sizes over cells valid.",
+      "hypotheses": "The label location is supplied by the matrix partition and column sizes are computed directly from the matrix cells in the native carrier.",
+      "nonvacuity": "In the example on paper p. 3, the label 2 lies in row 2 and the first column contains one label, so the fixed entry e₂ is 1.",
+      "quantifiers": "The entry definition applies to every label of any admissible matrix, and its finite sum ranges over columns with index strictly below that label’s row.",
+      "scope_and_credit": "Chern–Fu v2 p. 3 gives the map after Theorem 1.2 and credits the partition-matrix bijection to Claesson, Dukes and Kubitzke.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n = 1 there are no tested indices. At a tested index b_e(i) < i, so natural subtraction agrees with the indicated integer difference.",
+      "clause": "whole-alphabet-and-adjacency",
+      "conclusion": "Whenever both tests hold, Phi requires equality at the adjacent entries with native labels i and i + 1, represented by successive Fin indices.",
+      "definitions": "The image of Finset.univ is the set A(e). The filtered natural-number supremum is the maximum of the strict lower occurring values with zero included.",
+      "dependencies": "The criterion uses Finset.image, filtering and the natural-number supremum with bottom zero, with the same formulas as the pinned TrureTuring declaration.",
+      "hypotheses": "At a tested index, the two implications in Phi require absence of i from the entire alphabet and residue one for the difference i minus its predecessor.",
+      "nonvacuity": "For (0,0,1,0), the index i = 2 is absent, has predecessor 1 and gives unequal adjacent entries 0 and 1, so the criterion makes a substantive test.",
+      "quantifiers": "The alphabet ranges over all n positions. For each integer i with 1 ≤ i < n, only values strictly below i enter the predecessor calculation.",
+      "scope_and_credit": "This sequence-only criterion is the TrureTuring answer to Chern–Fu v2 Question 5.5, whose wording permits any characterization and mentions patterns as a possibility.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "All compatible dimensions are eligible. At n = 1 the one-cell matrix with label 1 maps to the sole inversion sequence (0) and Phi holds.",
+      "clause": "complete-image-equivalence",
+      "conclusion": "The left-to-right implication tests every actual image sequence. The right-to-left implication supplies a matrix for every sequence satisfying Phi.",
+      "definitions": "Image membership is existence of an improper matrix whose fixed map agrees as a Fin-indexed function with all entries of the given sequence.",
+      "dependencies": "The target uses Mathlib and the included matrix and sequence definitions. The eventual proof cites the pinned result, while the target assumes only the displayed hypotheses.",
+      "hypotheses": "The sequence has exactly n entries bounded as on paper p. 2. The matrix witness must satisfy all native matrix conditions and both improperness exclusions.",
+      "nonvacuity": "The one-cell matrix at any positive n maps to the all-zero sequence. At length three the paper’s example places (0,0,0) in the fixed image.",
+      "quantifiers": "For every valid positive-length inversion sequence, the left side existentially quantifies a dimension k and a partition matrix of that dimension.",
+      "scope_and_credit": "Chern and Fu pose the fixed-image question in v2 p. 26 at a referee’s suggestion. TrureTuring proves this equivalence. Question 5.7 asks for a separate statistic-preserving bijection.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "faa72e4a1c84375c28b298a957fca04ac2855eca45e547445eb4272f87ba72d3",
+  "repository": "lean4human/L4H-20261210-034227-19F6-ChernFuImproperPartitionMatrixFixedImage",
+  "reviewer_operation": "site-review-ig8SQkhY_MeB6ElcmRjI-DhU-e3zirbPkFDje2rH2qQ",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Question 5.5 asks for a characterization of the full image under a specified map. The frozen question instantiates this as an equivalence valid for every positive length and every inversion sequence. Its left side preserves Definition 1.1, the original column-cardinality map and both exclusions in Definition 2.1. Its right side gives the complete sequence-only test proved by the fixed TrureTuring declaration. The parenthetical mention of pattern avoidance is optional, and the subsequent statistic-preserving bijection is independently posed as Question 5.7. The six clause pairs account for the domain, all matrix conditions, improperness, the map, the criterion and both directions.",
+  "source_digest": "6624418124ee7290ceb384edd0b6f43e81602f1dd5bd90484d2164425af46e9f",
+  "target_id": "proposition"
+}
