@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-034227-19F6-ChernFuImproperPartitionMatrixFixedImage",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every $n\\ge 1$ and every inversion sequence $e=(e_1,\\dots,e_n)$ with $0\\le e_j\\le j-1$ for $1\\le j\\le n$, define the set of values appearing in the whole sequence and its largest value below a given index, with zero included by default.\n$$\nA(e)=\\{e_j:1\\le j\\le n\\},\\qquad\nb_e(i)=\\max\\bigl(\\{0\\}\\cup\\{a\\in A(e):a<i\\}\\bigr).\n$$\n\nShow that $e\\in\\Pi_n(\\operatorname{IPPM}_n)$ if and only if every integer $1\\le i<n$ satisfies the following implication.\n$$\n\\bigl(i\\notin A(e)\\ \\land\\ (i-b_e(i))\\bmod 2=1\\bigr)\n\\ \\Longrightarrow\\ e_i=e_{i+1}.\n$$",
+          "title": "The Claesson–Dukes–Kubitzke image of improper partition matrices (Chern–Fu, Question 5.5)",
+          "value": "The criterion determines membership directly from the values and adjacent entries of the inversion sequence under the map fixed by the paper."
+        },
+        "zh": {
+          "statement": "对任意 $n\\ge 1$ 和任意长度为 $n$ 的逆序序列 $e=(e_1,\\dots,e_n)$，其中 $1\\le j\\le n$ 时有 $0\\le e_j\\le j-1$，定义整个序列的取值集合 $A(e)$。将 $A(e)$ 中小于 $i$ 的值与 $0$ 一起取最大值，记为 $b_e(i)$。\n$$\nA(e)=\\{e_j:1\\le j\\le n\\},\\qquad\nb_e(i)=\\max\\bigl(\\{0\\}\\cup\\{a\\in A(e):a<i\\}\\bigr).\n$$\n\n证明 $e\\in\\Pi_n(\\operatorname{IPPM}_n)$ 当且仅当每个整数 $1\\le i<n$ 都满足下列蕴含式。\n$$\n\\bigl(i\\notin A(e)\\ \\land\\ (i-b_e(i))\\bmod 2=1\\bigr)\n\\ \\Longrightarrow\\ e_i=e_{i+1}.\n$$",
+          "title": "不当划分矩阵在 Claesson–Dukes–Kubitzke 双射下的像（Chern–Fu 第 5.5 题）",
+          "value": "该条件只用逆序序列的取值和相邻项，即可判定它是否属于论文所指定双射下的像。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Shane Chern",
+          "Shishuo Fu"
+        ],
+        "locator": "§5, Question 5.5, printed and PDF p. 26. Definition 1.1 and Theorem 1.2, p. 2, specify the objects. The paragraph following Theorem 1.2, p. 3, specifies the fixed map. Definition 2.1, p. 7, specifies improperness.",
+        "path": "README.md",
+        "prior_credit": "Claesson, Dukes and Kubitzke established the partition-matrix bijection. Chern and Fu defined improperness, proved the signed counting result, and asked for the fixed image in Question 5.5. The pinned TrureTuring theorem ChernFuImage.result proves the displayed sequence-only criterion for exactly that image.",
+        "revision": "818806150f3758569f407b4cc30e11075caabd65",
+        "sha256": "6624418124ee7290ceb384edd0b6f43e81602f1dd5bd90484d2164425af46e9f"
+      },
+      "state": "preparing",
+      "target_digest": "7410fc8e77c71190613d6f2781dcccfe5a8f1ae9d1b8403d12642cf55aa0e01c"
+    }
+  }
 }
